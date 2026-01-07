@@ -25,7 +25,7 @@ const processText = function (text) {
 const args = process.argv.slice(2);
 
 if (args.length == 0 || args.length > 2) {
-	console.error("Usage: node book_to_dictionary.js input.txt [output.txt]");
+	console.error("Usage: node text_to_dictionary.js input.txt [output.txt]");
 	process.exit(1);
 }
 
