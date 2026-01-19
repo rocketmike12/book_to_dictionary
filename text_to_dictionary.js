@@ -1,6 +1,8 @@
 import fs from "node:fs";
 
-const processText = function (text) {
+const helpMessage = "Usage: node text_to_dictionary.js [--help] [--sort] input.txt [output.txt]";
+
+const processText = function (text, sort) {
 	text = text.toLowerCase();
 
 	// replace all chars except a-z, A-Z, -, ' and ` with spaces
@@ -19,23 +21,50 @@ const processText = function (text) {
 	// leave only unique words
 	words = words.filter((el, i) => words.indexOf(el) === i);
 
-	return words;
+	if (sort) {
+		words = words.sort();
+	}
+
+	text = words.reduce((acc, val) => acc + val + "\n", "");
+
+	return text;
 };
 
 const args = process.argv.slice(2);
 
-if (args.length == 0 || args.length > 2) {
-	console.error("Usage: node text_to_dictionary.js input.txt [output.txt]");
-	process.exit(1);
+if (args.includes("--help")) {
+	console.log(helpMessage);
+	process.exit(0);
 }
 
-fs.readFile(args[0], "utf8", (err, data) => {
-	if (err) {
-		console.error(err);
-		return;
+const cleanArgs = args.filter((arg) => arg !== "--sort");
+
+try {
+	fs.readFile(cleanArgs[0], "utf8", (err, data) => {
+		if (!data) {
+			console.error("Error: invalid file path");
+			console.log(helpMessage);
+
+			process.exit(1);
+		}
+
+		const processed = processText(data, args.includes("--sort"));
+
+		if (cleanArgs.length === 2) {
+			fs.writeFile(cleanArgs[1], processed, (err) => {
+				if (err) {
+					console.error(err);
+				}
+			});
+		} else {
+			console.log(processed);
+		}
+	});
+} catch (err) {
+	if (err.code === "ERR_INVALID_ARG_TYPE") {
+		console.error("Error: invalid file path");
+		console.log(helpMessage);
 	}
 
-	const processed = processText(data);
-
-	console.log(processed);
-});
+	process.exit(1);
+}
