@@ -19,7 +19,16 @@ const processText = function (text, sort) {
 	words = words.slice(0, -1);
 
 	// leave only unique words
-	words = words.filter((el, i) => words.indexOf(el) === i);
+	words = words.filter((word, i) => words.indexOf(word) === i);
+
+	// remove all contractions and regular multiples
+	words = words.filter((word) => {
+		if (word.includes("'") && words.includes(word.split("'")[0])) return false;
+		if (word.endsWith("s") && words.includes(word.slice(0, -1))) return false;
+		if (word.endsWith("es") && words.includes(word.slice(0, -2))) return false;
+
+		return true;
+	});
 
 	if (sort) {
 		words = words.sort();
